@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon@teg - Enhanced Rewards App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --primary-color: #0088cc;
+            --secondary-color: #060707;
+            --dark-color: #212529;
+            --light-color: #f8f9fa;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --text-color: #ffffff;
+            --card-bg: #1e1e1e;
+            --border-color: #333;
+            --card-text: #ffffff;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f8f9fa;
+            --text-color: #212529;
+            --card-bg: #ffffff;
+            --border-color: #dee2e6;
+            --card-text: #212529;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-top: 60px;
+        }
+
+        .navbar {
+            background-color: var(--card-bg) !important;
+            border-color: var(--border-color);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .main-content {
+            padding: 15px;
+        }
+
+        .reward-btn {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            border: none;
+            color: #000;
+            font-weight: bold;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+
+        .reward-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .withdraw-option {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--card-text);
+            background-color: var(--card-bg);
+        }
+
+        .withdraw-option:hover {
+            background-color: rgba(0, 136, 204, 0.1);
+        }
+
+        .history-item {
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 0;
+            color: var(--card-text);
+        }
+
+        .leaderboard-item {
+            padding: 10px;
+            border-radius: 8px;
+            margin: 5px 0;
+            background-color: var(--card-bg);
+            color: var(--card-text);
+        }
+
+        .top-rank {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #000;
+        }
+
+        .theme-selector {
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: red;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mission-card {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            background-color: var(--card-bg);
+            color: var(--card-text);
+        }
+
+        .progress {
+            height: 10px;
+            margin: 10px 0;
+        }
+
+        .help-item {
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 0;
+            cursor: pointer;
+            color: var(--card-text);
+        }
+
+        .help-item:last-child {
+            border-bottom: none;
+        }
+
+        .social-share {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+
+        .social-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .facebook { background-color: #3b5998; }
+        .whatsapp { background-color: #25D366; }
+        .telegram { background-color: #0088cc; }
+        .twitter { background-color: #1DA1F2; }
+
+        .menu-item {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            color: var(--card-text);
+            background-color: var(--card-bg);
+        }
+
+        .menu-item i {
+            margin-right: 15px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .menu-item:hover {
+            background-color: rgba(0, 136, 204, 0.1);
+        }
+
+        .language-selector {
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            color: var(--card-text);
+        }
+
+        .section-title {
+            padding: 15px;
+            font-weight: bold;
+            border-bottom: 1px solid var(--border-color);
+            background-color: rgba(0, 0, 0, 0.05);
+            color: var(--card-text);
+        }
+
+        .offcanvas-body {
+            padding: 0;
+            background-color: var(--card-bg);
+            color: var(--card-text);
+        }
+
+        .offcanvas-header {
+            background-color: var(--card-bg);
+            color: var(--card-text);
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .video-card {
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+            background-color: var(--card-bg);
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        .video-title {
+            padding: 15px;
+            font-weight: bold;
+            color: var(--card-text);
+        }
+
+        .reward-amount {
+            padding: 0 15px 15px;
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        .admin-control {
+            margin-bottom: 15px;
+        }
+
+        .video-upload-btn {
+            margin-top: 10px;
+        }
+        .d-none {
+            display: none !important;
+        }
+        #methodDetails.d-none {
+            display: none !important;
+        }
+        #adminMenuItem {
+            display: none;
+        }
+        
+        /* New Styles for Enhanced Features */
+        .leaderboard-rank {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+        
+        .rank-1 { background-color: #FFD700; }
+        .rank-2 { background-color: #C0C0C0; }
+        .rank-3 { background-color: #CD7F32; }
+        
+        .social-feed {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .social-post {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: var(--card-bg);
+        }
+        
+        .analytics-chart {
+            height: 200px;
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+        }
+        
+        .admin-dashboard-card {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: var(--card-bg);
+            transition: all 0.3s;
+        }
+        
+        .admin-dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .badge-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary-color), var(--info-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            margin-right: 15px;
+        }
+        
+        .notification-item {
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .notification-item:hover {
+            background-color: rgba(0, 136, 204, 0.1);
+        }
+        
+        .notification-item.unread {
+            background-color: rgba(0, 136, 204, 0.05);
+        }
+        
+        .min-withdraw-alert {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+            border-left: 4px solid #ffeeba;
+        }
+        /* Added for progress bar with 0% width */
+        .progress-bar-zero {
+            width: 0% !important;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <a class="navbar-brand mx-auto" href="#">
+                <i class="fab fa-bitcoin"></i> Mon@teg
+            </a>
+            <div class="d-flex">
+                <a class="nav-link position-relative me-3" href="#" id="notificationIcon" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge d-none" id="notificationCount">0</span>
+                </a>
+                <a class="nav-link" href="#" id="themeToggle" title="Toggle theme">
+                    <i class="fas fa-moon"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar Menu -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title">Mon@teg</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" title="Close menu" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div class="section-title">Menu</div>
+            <div class="menu-item" onclick="showSection('home')">
+                <i class="fas fa-home"></i> Home
+            </div>
+            <div class="menu-item" onclick="showSection('mission')">
+                <i class="fas fa-tasks"></i> Missions
+            </div>
+            <div class="menu-item" onclick="showSection('withdraw')">
+                <i class="fas fa-money-bill-wave"></i> Withdraw
+            </div>
+            <div class="menu-item" onclick="showSection('referral')">
+                <i class="fas fa-users"></i> Referral
+            </div>
+            <div class="menu-item" onclick="showSection('videos')">
+                <i class="fas fa-video"></i> Videos
+            </div>
+            <div class="menu-item" onclick="showSection('leaderboard')">
+                <i class="fas fa-trophy"></i> Leaderboard
+            </div>
+            <div class="menu-item" onclick="showSection('social')">
+                <i class="fas fa-comments"></i> Social
+            </div>
+            <div class="menu-item" onclick="showSection('analytics')">
+                <i class="fas fa-chart-line"></i> Analytics
+            </div>
+            <div class="menu-item" onclick="showSection('profile')">
+                <i class="fas fa-user"></i> Profile
+            </div>
+            <div class="menu-item" onclick="showSection('help')">
+                <i class="fas fa-question-circle"></i> Help
+            </div>
+            <div class="menu-item" id="adminMenuItem" onclick="showSection('admin')">
+                <i class="fas fa-cog"></i> Admin Panel
+            </div>
+            
+            <div class="section-title">Language</div>
+            <div class="language-selector">
+                <label for="languageSelect" class="visually-hidden">Select Language</label>
+                <select class="form-select" id="languageSelect" onchange="changeLanguage()" aria-label="Select Language">
+                    <option value="en">English</option>
+                    <option value="bn">বাংলা</option>
+                    <option value="hi">हिन्दी</option>
+                    <option value="ar">العربية</option>
+                    <option value="es">Español</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="container main-content">
+        <!-- Home Section -->
+        <div id="home" class="content-section active">
+            <div class="d-flex justify-content-between align-items-center my-3">
+                <h4>Balance: <span id="userBalance">0.0000</span> USDT</h4>
+                <div class="bg-success p-2 rounded">
+                    <small class="text-white">Today's Earnings: <span id="todayEarnings">0.0000</span> USDT</small>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <button class="btn reward-btn" onclick="showAd('BitcoinBot', sdkConfig.BitcoinBot)">
+                        <i class="fab fa-bitcoin"></i> BitcoinBot<br>
+                        <small>Reward: <span id="rewardBitcoinBot">0.0005</span> USDT</small>
+                    </button>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <button class="btn reward-btn" onclick="showAd('RemoteRetrieval', sdkConfig.RemoteRetrieval)">
+                        <i class="fas fa-desktop"></i> RemoteRetrieval<br>
+                        <small>Reward: <span id="rewardRemoteRetrieval">0.0005</span> USDT</small>
+                    </button>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <button class="btn reward-btn" onclick="showRewardedInterstitial()">
+                        <i class="fas fa-ad"></i> Rewarded Interstitial<br>
+                        <small>Reward: <span id="rewardInterstitial">0.0005</span> USDT</small>
+                    </button>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <button class="btn reward-btn" onclick="showRewardedPopup()">
+                        <i class="fas fa-clone"></i> Rewarded Popup<br>
+                        <small>Reward: <span id="rewardPopup">0.0015</span> USDT</small>
+                    </button>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <button class="btn reward-btn" onclick="showInAppInterstitial()">
+                        <i class="fas fa-play-circle"></i> In-app Interstitial<br>
+                        <small>Reward: <span id="rewardInApp">0.0008</span> USDT</small>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <h5>Reward History</h5>
+                <div id="rewardHistory" class="list-group">
+                    <!-- Will be added dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Mission Section -->
+        <div id="mission" class="content-section">
+            <h4>Daily Missions</h4>
+            <div id="missionList">
+                <!-- Missions will be added dynamically -->
+            </div>
+        </div>
+
+        <!-- Withdraw Section -->
+        <div id="withdraw" class="content-section">
+            <h4>Withdraw</h4>
+            
+            <div class="min-withdraw-alert">
+                <i class="fas fa-exclamation-circle"></i> Minimum withdrawal amount is 5 USDT
+            </div>
+            
+            <div class="mb-3">
+                <label for="withdrawAmount" class="form-label">Amount (USDT)</label>
+                <input type="number" class="form-control" id="withdrawAmount" placeholder="0.00" step="0.01" min="5">
+            </div>
+            
+            <h5>Select Method</h5>
+            <div class="withdraw-option" onclick="selectWithdrawMethod('bkash')">
+                <i class="fas fa-mobile-alt"></i> bKash
+            </div>
+            <div class="withdraw-option" onclick="selectWithdrawMethod('nagad')">
+                <i class="fas fa-wallet"></i> Nagad
+            </div>
+            <div class="withdraw-option" onclick="selectWithdrawMethod('usdt')">
+                <i class="fab fa-bitcoin"></i> USDT (TRC20)
+            </div>
+            
+            <div id="methodDetails" class="mt-3 d-none">
+                <div class="mb-3">
+                    <label id="methodLabel" class="form-label"></label>
+                    <input type="text" class="form-control" id="methodInput">
+                </div>
+                <button class="btn btn-success w-100" onclick="processWithdrawal()" id="withdrawButton">
+                    <span id="withdrawButtonText">Withdraw</span>
+                    <span id="withdrawSpinner" class="d-none"><span class="loading-spinner"></span> Processing...</span>
+                </button>
+            </div>
+            
+            <div class="mt-4">
+                <h5>Withdrawal History</h5>
+                <div id="withdrawHistory">
+                    <!-- Will be added dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Referral Section -->
+        <div id="referral" class="content-section">
+            <h4>Invite Friends & Earn <span id="referralRewardAmount">0.01</span> USDT</h4>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <p>Your referral link:</p>
+                    <div class="input-group mb-3">
+                        <input type="text" class="form-control" id="referralLink" readonly>
+                        <button class="btn btn-outline-secondary" type="button" onclick="copyReferralLink()">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <p class="small">You will get <span id="referralRewardText">0.01</span> USDT for each successful referral</p>
+                </div>
+            </div>
+            
+            <div class="social-share">
+                <div class="social-icon facebook" onclick="shareOnFacebook()">
+                    <i class="fab fa-facebook-f"></i>
+                </div>
+                <div class="social-icon whatsapp" onclick="shareOnWhatsApp()">
+                    <i class="fab fa-whatsapp"></i>
+                </div>
+                <div class="social-icon telegram" onclick="shareOnTelegram()">
+                    <i class="fab fa-telegram-plane"></i>
+                </div>
+                <div class="social-icon twitter" onclick="shareOnTwitter()">
+                    <i class="fab fa-twitter"></i>
+                </div>
+            </div>
+            
+            <h5>Your Referrals</h5>
+            <div id="referralList">
+                <!-- Will be added dynamically -->
+            </div>
+        </div>
+
+        <!-- Videos Section -->
+        <div id="videos" class="content-section">
+            <h4>Tutorial Videos</h4>
+            <p>Watch videos to learn how to use the app and earn USDT</p>
+            
+            <div id="videoList">
+                <!-- Videos will be added dynamically -->
+            </div>
+        </div>
+
+        <!-- Leaderboard Section -->
+        <div id="leaderboard" class="content-section">
+            <h4>Leaderboard</h4>
+            <p>Top earners this week</p>
+            
+            <ul class="list-group" id="leaderboardList">
+                <!-- Leaderboard items will be added dynamically -->
+            </ul>
+            
+            <div class="mt-4">
+                <h4>Your Achievements</h4>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="badge-icon">
+                                <i class="fas fa-medal"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-0">First Earnings</h5>
+                                <p class="mb-0">Earn your first USDT</p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="badge-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-0">Referral Master</h5>
+                                <p class="mb-0">Refer 5 friends</p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <div class="badge-icon">
+                                <i class="fas fa-calendar"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-0">Daily Streak</h5>
+                                <p class="mb-0">Login for 7 consecutive days</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Social Section -->
+        <div id="social" class="content-section">
+            <h4>Social Feed</h4>
+            <p>Connect with other users and share your achievements</p>
+            
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="input-group">
+                        <input type="text" class="form-control" placeholder="Share something with the community...">
+                        <button class="btn btn-primary" type="button">Post</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="social-feed">
+                <div class="social-post">
+                    <div class="d-flex align-items-center mb-2">
+                        <img src="https://via.placeholder.com/40" class="rounded-circle me-2" alt="User">
+                        <div>
+                            <h6 class="mb-0">CryptoExpert</h6>
+                            <small class="text-muted">2 hours ago</small>
+                        </div>
+                    </div>
+                    <p>Just earned 5 USDT from watching videos! This app is amazing! 🎉</p>
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <button class="btn btn-sm btn-outline-primary me-2"><i class="fas fa-heart"></i> Like (12)</button>
+                            <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-comment"></i> Comment (3)</button>
+                        </div>
+                        <button class="btn btn-sm btn-outline-success"><i class="fas fa-gift"></i> Send Gift</button>
+                    </div>
+                </div>
+                
+                <div class="social-post">
+                    <div class="d-flex align-items-center mb-2">
+                        <img src="https://via.placeholder.com/40" class="rounded-circle me-2" alt="User">
+                        <div>
+                            <h6 class="mb-0">BitcoinTrader</h6>
+                            <small class="text-muted">5 hours ago</small>
+                        </div>
+                    </div>
+                    <p>Just referred 3 friends and got my bonus! Don't forget to use your referral link! 💰</p>
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <button class="btn btn-sm btn-outline-primary me-2"><i class="fas fa-heart"></i> Like (24)</button>
+                            <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-comment"></i> Comment (7)</button>
+                        </div>
+                        <button class="btn btn-sm btn-outline-success"><i class="fas fa-gift"></i> Send Gift</button>
+                    </div>
+                </div>
+                
+                <div class="social-post">
+                    <div class="d-flex align-items-center mb-2">
+                        <img src="https://via.placeholder.com/40" class="rounded-circle me-2" alt="User">
+                        <div>
+                            <h6 class="mb-0">CryptoNewbie</h6>
+                            <small class="text-muted">1 day ago</small>
+                        </div>
+                    </div>
+                    <p>Just won 10 USDT in the lottery! Can't believe my luck! 🍀</p>
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <button class="btn btn-sm btn-outline-primary me-2"><i class="fas fa-heart"></i> Like (42)</button>
+                            <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-comment"></i> Comment (15)</button>
+                        </div>
+                        <button class="btn btn-sm btn-outline-success"><i class="fas fa-gift"></i> Send Gift</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <h5>Send Gifts</h5>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="input-group mb-3">
+                            <input type="text" class="form-control" placeholder="Search users...">
+                            <button class="btn btn-outline-secondary" type="button">Search</button>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Select Gift Amount</label>
+                            <select class="form-select">
+                                <option>0.10 USDT</option>
+                                <option>0.50 USDT</option>
+                                <option>1.00 USDT</option>
+                                <option>5.00 USDT</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary w-100">Send Gift</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Section -->
+        <div id="analytics" class="content-section">
+            <h4>Earnings Analytics</h4>
+            <p>Track your earnings and performance</p>
+            
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5>Total Earnings</h5>
+                            <h3 class="text-success">0.0000 USDT</h3>
+                            <p class="text-muted">Since joining</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5>This Month</h5>
+                            <h3 class="text-primary">0.0000 USDT</h3>
+                            <p class="text-muted">+0% from last month</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                    <div class="progress-bar bg-success progress-bar-zero" role="progressbar"></div>
+            <div class="analytics-chart">
+                <h5>Earnings Trend</h5>
+                <div class="progress mb-2">
+                    <div class="progress-bar bg-success progress-bar-zero" role="progressbar"></div>
+                </div>
+                <div class="progress mb-2">
+                    <div class="progress-bar bg-success progress-bar-zero" role="progressbar"></div>
+                </div>
+                <div class="progress mb-2">
+                    <div class="progress-bar bg-success progress-bar-zero" role="progressbar"></div>
+                </div>
+                <div class="progress mb-2">
+                    <div class="progress-bar bg-success progress-bar-zero" role="progressbar"></div>
+                </div>
+                <div class="progress mb-2">
+                    <div class="progress-bar bg-success progress-bar-zero" role="progressbar"></div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <h5>Earnings by Category</h5>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Videos</span>
+                            <span>0.0000 USDT</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Ads</span>
+                            <span>0.0000 USDT</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Referrals</span>
+                            <span>0.0000 USDT</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Missions</span>
+                            <span>0.0000 USDT</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <h5>Performance Metrics</h5>
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <h4>0</h4>
+                                <small>Active Days</small>
+                            </div>
+                            <div class="col-4">
+                                <h4>0</h4>
+                                <small>Ads Watched</small>
+                            </div>
+                            <div class="col-4">
+                                <h4>0</h4>
+                                <small>Referrals</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Section -->
+        <div id="profile" class="content-section">
+            <div class="text-center">
+                <img src="https://via.placeholder.com/100" class="rounded-circle mb-3" alt="Profile">
+                <h4 id="userName">Telegram User</h4>
+                <p id="userTelegramId"></p>
+            </div>
+            
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5>Statistics</h5>
+                    <p>Total Earnings: <span id="totalEarnings">0.0000</span> USDT</p>
+                    <p>Referrals: <span id="totalReferrals">0</span></p>
+                    <p>Completed Offers: <span id="totalOffers">0</span></p>
+                    <p>Level: <span id="userLevel">1</span></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <h5>Profile Settings</h5>
+                    <div class="mb-3">
+                        <label for="userNameInput" class="form-label">Name</label>
+                        <input type="text" class="form-control" id="userNameInput">
+                    </div>
+                    <button class="btn btn-primary" onclick="updateProfile()">Update</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Section -->
+        <div id="help" class="content-section">
+            <h4>Help Center</h4>
+            
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5>Ask a Question</h5>
+                    <div class="mb-3">
+                        <label for="helpSubject" class="form-label">Subject</label>
+                        <input type="text" class="form-control" id="helpSubject" placeholder="Question subject">
+                    </div>
+                    <div class="mb-3">
+                        <label for="helpMessage" class="form-label">Details</label>
+                        <textarea class="form-control" id="helpMessage" rows="3" placeholder="Describe your question or problem"></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="sendHelpRequest()">Submit Question</button>
+                </div>
+            </div>
+            
+            <h5>Frequently Asked Questions</h5>
+            <div class="card">
+                <div class="card-body">
+                    <div class="help-item" onclick="toggleFAQ(1)">
+                        <h6>How can I withdraw money?</h6>
+                        <div id="faq1" class="d-none">
+                            <p>Go to the Withdraw tab to withdraw money through bKash, Nagad or USDT. Minimum withdrawal amount is 5 USDT.</p>
+                        </div>
+                    </div>
+                    <div class="help-item" onclick="toggleFAQ(2)">
+                        <h6>How does referral earning work?</h6>
+                        <div id="faq2" class="d-none">
+                            <p>When someone registers using your referral link, you will get a 0.01 USDT bonus. When they earn by watching ads, you will also get a percentage of their earnings.</p>
+                        </div>
+                    </div>
+                    <div class="help-item" onclick="toggleFAQ(3)">
+                        <h6>How long does it take to get reward after watching an ad?</h6>
+                        <div id="faq3" class="d-none">
+                            <p>After watching an ad, the reward is usually added to your account within 1-2 minutes. If it doesn't arrive after 5 minutes, please contact support.</p>
+                        </div>
+                    </div>
+                    <div class="help-item" onclick="toggleFAQ(4)">
+                        <h6>How long does withdrawal take?</h6>
+                        <div id="faq4" class="d-none">
+                            <p>After requesting a withdrawal, you will usually receive the money within 24-48 hours. It may take longer on bank holidays.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Section -->
+        <div id="admin" class="content-section">
+            <h4>Admin Panel</h4>
+            
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="admin-dashboard-card text-center">
+                        <i class="fas fa-users fa-3x mb-2 text-primary"></i>
+                        <h5>Users</h5>
+                        <h3>1,254</h3>
+                        <p class="text-muted">Active: 892</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="admin-dashboard-card text-center">
+                        <i class="fas fa-dollar-sign fa-3x mb-2 text-success"></i>
+                        <h5>Earnings</h5>
+                        <h3>542.67 USDT</h3>
+                        <p class="text-muted">Today: 24.50 USDT</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="admin-dashboard-card text-center">
+                        <i class="fas fa-gift fa-3x mb-2 text-warning"></i>
+                        <h5>Withdrawals</h5>
+                        <h3>287.35 USDT</h3>
+                        <p class="text-muted">Pending: 42.15 USDT</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mb-3">
+                <div class="card-header">Reward Configuration</div>
+                <div class="card-body">
+                    <div class="admin-control">
+                        <label class="form-label">Referral Reward (USDT)</label>
+                        <input type="number" class="form-control" id="adminReferralReward" value="0.01" step="0.001">
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="admin-control">
+                                <label class="form-label">BitcoinBot Reward (USDT)</label>
+                                <input type="number" class="form-control" id="adminBitcoinBotReward" value="0.0005" step="0.0001">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="admin-control">
+                                <label class="form-label">RemoteRetrieval Reward (USDT)</label>
+                                <input type="number" class="form-control" id="adminRemoteRetrievalReward" value="0.0005" step="0.0001">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="saveRewardConfig()">Save Rewards</button>
+                </div>
+            </div>
+            
+            <div class="card mb-3">
+                <div class="card-header">Send Notifications</div>
+                <div class="card-body">
+                    <div class="admin-control">
+                        <label class="form-label">Notification Title</label>
+                        <input type="text" class="form-control" id="notificationTitle">
+                    </div>
+                    <div class="admin-control">
+                        <label class="form-label">Notification Message</label>
+                        <textarea class="form-control" id="notificationMessage" rows="3"></textarea>
+                    </div>
+                    <div class="admin-control">
+                        <label class="form-label">Target Users</label>
+                        <select class="form-select" id="notificationTarget">
+                            <option value="all">All Users</option>
+                            <option value="active">Active Users</option>
+                            <option value="new">New Users</option>
+                            <option value="inactive">Inactive Users</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="sendNotification()">Send Notification</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Modal -->
+    <div class="modal fade" id="videoModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="videoModalTitle">Video</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" title="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="ratio ratio-16x9">
+                        <iframe id="videoPlayer" src="" allowfullscreen title="Tutorial Video Player"></iframe>
+                    </div>
+                    <div class="mt-3">
+                        <button class="btn btn-success w-100" onclick="completeVideo()">Complete after watching</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Modal -->
+    <div class="modal fade" id="notificationModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Notifications</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" title="Close"></button>
+                </div>
+                <div class="modal-body" id="notificationList">
+                    <!-- Notifications will be added dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // API বেস URL - আপনার API এন্ডপয়েন্ট এখানে সেট করুন
+        const API_BASE = 'https://your-api-domain.com/api';
+        
+        // টেলিগ্রাম WebApp ইনিশিয়ালাইজেশন
+        let tg = window.Telegram?.WebApp || {};
+        
+        // নন-টেলিগ্রাম এনভায়রনমেন্টের জন্য ফলব্যাক
+        if (!tg.initDataUnsafe) {
+            tg = {
+                initDataUnsafe: {
+                    user: {
+                        id: Math.floor(Math.random() * 1000000),
+                        first_name: "Demo",
+                        last_name: "User",
+                        username: "demo_user"
+                    }
+                },
+                expand: function() {},
+                enableClosingConfirmation: function() {},
+                showPopup: function(options) {
+                    alert(options.title + ": " + options.message);
+                }
+            };
+        } else {
+            tg.expand();
+            tg.enableClosingConfirmation();
+        }
+        
+        // ব্যবহারকারীর ডেটা
+        let userData = {
+            id: tg.initDataUnsafe.user?.id || Math.floor(Math.random() * 1000000),
+            first_name: tg.initDataUnsafe.user?.first_name || "Telegram",
+            last_name: tg.initDataUnsafe.user?.last_name || "User",
+            username: tg.initDataUnsafe.user?.username || "telegram_user",
+            balance: 0.0000,
+            theme: 'light',
+            referrals: [],
+            offerCompletions: [],
+            withdrawals: [],
+            level: 1,
+            experience: 0,
+            notifications: [],
+            language: 'en',
+            watchedVideos: [],
+            todayEarnings: 0.0000,
+            lastLoginDate: new Date().toISOString().split('T')[0]
+        };
+        
+        // রিওয়ার্ড কনফিগারেশন
+        let rewardConfig = {
+            referral: 0.01,
+            BitcoinBot: 0.0005,
+            RemoteRetrieval: 0.0005,
+            RewardedInterstitial: 0.0005,
+            RewardedPopup: 0.0015,
+            InAppInterstitial: 0.0008
+        };
+        
+        // SDK কনফিগারেশন
+        let sdkConfig = {
+            BitcoinBot: "https://otieu.com/4/9796638",
+            RemoteRetrieval: "https://otieu.com/4/9796638",
+            RewardedInterstitial: "show_9796682",
+            RewardedPopup: "show_9796682('pop')",
+            InAppInterstitial: "show_9796682({type: 'inApp', inAppSettings: {frequency: 2, capping: 0.1, interval: 30, timeout: 5, everyPage: false}})"
+        };
+        
+        // ভিডিও ডেটা
+        let videos = [
+            {
+                id: 1,
+                title: "How to use the app",
+                url: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+                thumbnail: "https://via.placeholder.com/300x180",
+                reward: 0.01
+            },
+            {
+                id: 2,
+                title: "How to withdraw money",
+                url: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+                thumbnail: "https://via.placeholder.com/300x180",
+                reward: 0.01
+            }
+        ];
+
+        // মিশন ডেটা
+        let missions = [
+            {
+                id: 1,
+                title: "Login daily",
+                description: "Login to the app daily to get 0.001 USDT",
+                reward: 0.001,
+                type: "daily",
+                completed: false
+            },
+            {
+                id: 2,
+                title: "Watch 3 ads",
+                description: "Watch 3 different ads to get 0.005 USDT bonus",
+                reward: 0.005,
+                type: "offer",
+                target: 3,
+                progress: 0,
+                completed: false
+            },
+            {
+                id: 3,
+                title: "Add 2 referrals",
+                description: "Add 2 referrals to get 0.02 USDT bonus",
+                reward: 0.02,
+                type: "referral",
+                target: 2,
+                progress: 0,
+                completed: false
+            }
+        ];
+
+        // API থেকে ব্যবহারকারীর ডেটা লোড করা
+        async function loadUserData() {
+            try {
+                const response = await fetch(`${API_BASE}/user/${userData.id}`);
+                if (response.ok) {
+                    const userDataFromServer = await response.json();
+                    // ডেটা মার্জ করা
+                    Object.assign(userData, userDataFromServer);
+                } else {
+                    // সার্ভার থেকে ডেটা না পেলে লোকালস্টোরেজ থেকে লোড করুন
+                    const savedData = localStorage.getItem('userData_' + userData.id);
+                    if (savedData) {
+                        const parsedData = JSON.parse(savedData);
+                        Object.assign(userData, parsedData);
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading user data:', error);
+                // এরর হলে লোকালস্টোরেজ থেকে লোড করুন
+                const savedData = localStorage.getItem('userData_' + userData.id);
+                if (savedData) {
+                    const parsedData = JSON.parse(savedData);
+                    Object.assign(userData, parsedData);
+                }
+            }
+        }
+
+        // API-তে ব্যবহারকারীর ডেটা সেভ করা
+        async function saveUserData() {
+            try {
+                await fetch(`${API_BASE}/user/${userData.id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(userData)
+                });
+            } catch (error) {
+                console.error('Error saving user data:', error);
+                // এরর হলে লোকালস্টোরেজে সেভ করুন
+                localStorage.setItem('userData_' + userData.id, JSON.stringify(userData));
+            }
+        }
+
+        // উপার্জন রেকর্ড করা
+        async function recordEarning(userId, amount, source) {
+            try {
+                await fetch(`${API_BASE}/earn`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        userId,
+                        amount,
+                        source,
+                        date: new Date().toISOString()
+                    })
+                });
+            } catch (error) {
+                console.error('Error recording earning:', error);
+            }
+        }
+
+        // API-তে উত্তোলন অনুরোধ
+        async function requestWithdrawal(userId, amount, method, account) {
+            try {
+                const response = await fetch(`${API_BASE}/withdraw`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        userId,
+                        amount,
+                        method,
+                        account,
+                        date: new Date().toISOString()
+                    })
+                });
+                
+                return response.ok;
+            } catch (error) {
+                console.error('Error requesting withdrawal:', error);
+                return false;
+            }
+        }
+
+        // API থেকে লেনদেনের ইতিহাস লোড করা
+        async function loadTransactionHistory() {
+            try {
+                const response = await fetch(`${API_BASE}/transactions/${userData.id}`);
+                if (response.ok) {
+                    const transactions = await response.json();
+                    userData.offerCompletions = transactions;
+                }
+            } catch (error) {
+                console.error('Error loading transaction history:', error);
+            }
+        }
+
+        // API থেকে উত্তোলনের ইতিহাস লোড করা
+        async function loadWithdrawalHistory() {
+            try {
+                const response = await fetch(`${API_BASE}/withdrawals/${userData.id}`);
+                if (response.ok) {
+                    const withdrawals = await response.json();
+                    userData.withdrawals = withdrawals;
+                    updateWithdrawalHistoryUI();
+                }
+            } catch (error) {
+                console.error('Error loading withdrawal history:', error);
+                updateWithdrawalHistoryUI();
+            }
+        }
+
+        // API থেকে রেফারেল লোড করা
+        async function loadReferrals() {
+            try {
+                const response = await fetch(`${API_BASE}/referrals/${userData.id}`);
+                if (response.ok) {
+                    const referrals = await response.json();
+                    userData.referrals = referrals;
+                    updateReferralListUI();
+                }
+            } catch (error) {
+                console.error('Error loading referrals:', error);
+                updateReferralListUI();
+            }
+        }
+
+        // App ইনিশিয়ালাইজেশন
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+        });
+        
+        // App ইনিশিয়ালাইজেশন ফাংশন
+        async function initApp() {
+            await loadUserData();
+            setupTheme();
+            updateUI();
+            loadMissions();
+            loadVideos();
+            checkNotifications();
+            loadHelpRequests();
+            
+            // API থেকে অতিরিক্ত ডেটা লোড করুন
+            await loadTransactionHistory();
+            await loadWithdrawalHistory();
+            await loadReferrals();
+            
+            // প্রোফাইল তথ্য আপডেট করুন
+            document.getElementById('userName').textContent = `${userData.first_name} ${userData.last_name}`;
+            document.getElementById('userTelegramId').textContent = `@${userData.username}`;
+            document.getElementById('userNameInput').value = `${userData.first_name} ${userData.last_name}`;
+            document.getElementById('referralLink').value = `https://t.me/your_bot?start=${userData.id}`;
+            
+            // এডমিন ট্যাব শুধুমাত্র এডমিনদের জন্য
+            if (userData.id == 8457318925) { // আপনার টেলিগ্রাম ID
+                document.getElementById('adminMenuItem').style.display = 'block';
+                loadAdminData();
+            }
+            
+            // ভাষা সেট করুন
+            document.getElementById('languageSelect').value = userData.language;
+            
+            // রেফারেল চেক করুন
+            checkReferral();
+            
+            // নতুন দিন চেক করুন দৈনিক উপার্জন রিসেট করার জন্য
+            checkNewDay();
+        }
+        
+        // সেকশন দেখান
+        function showSection(sectionId) {
+            // সব সেকশন লুকান
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // নির্বাচিত সেকশন দেখান
+            document.getElementById(sectionId).classList.add('active');
+            
+            // সাইডবার বন্ধ করুন
+            const sidebar = document.getElementById('sidebarMenu');
+            const bsSidebar = bootstrap.Offcanvas.getInstance(sidebar);
+            if (bsSidebar) {
+                bsSidebar.hide();
+            }
+        }
+        
+        // থিম সেটআপ
+        function setupTheme() {
+            document.body.setAttribute('data-theme', userData.theme);
+            
+            const themeIcon = document.getElementById('themeToggle').querySelector('i');
+            themeIcon.className = userData.theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+        
+        // থিম টগল
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            userData.theme = userData.theme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', userData.theme);
+            
+            const themeIcon = this.querySelector('i');
+            themeIcon.className = userData.theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            
+            saveUserData();
+        });
+        
+        // রিওয়ার্ড ডিসপ্লে আপডেট
+        function updateRewardDisplay() {
+            document.getElementById('rewardBitcoinBot').textContent = rewardConfig.BitcoinBot;
+            document.getElementById('rewardRemoteRetrieval').textContent = rewardConfig.RemoteRetrieval;
+            document.getElementById('rewardInterstitial').textContent = rewardConfig.RewardedInterstitial;
+            document.getElementById('rewardPopup').textContent = rewardConfig.RewardedPopup;
+            document.getElementById('rewardInApp').textContent = rewardConfig.InAppInterstitial;
+            document.getElementById('referralRewardAmount').textContent = rewardConfig.referral;
+            document.getElementById('referralRewardText').textContent = rewardConfig.referral;
+        }
+        
+        // ভিডিও লোড
+        function loadVideos() {
+            const videoList = document.getElementById('videoList');
+            videoList.innerHTML = '';
+            
+            videos.forEach(video => {
+                const isWatched = userData.watchedVideos.includes(video.id);
+                
+                const videoCard = document.createElement('div');
+                videoCard.className = 'video-card';
+                videoCard.innerHTML = `
+                    <img src="${video.thumbnail}" class="video-thumbnail" onclick="playVideo(${video.id})" ${isWatched ? 'style="opacity: 0.6;"' : ''}>
+                    <div class="video-title">${video.title}</div>
+                    <div class="reward-amount">Reward: ${video.reward} USDT</div>
+                    ${isWatched ? '<div class="px-3 pb-3"><span class="badge bg-success">Watched</span></div>' : ''}
+                `;
+                videoList.appendChild(videoCard);
+            });
+        }
+        
+        // ভিডিও প্লে
+        function playVideo(videoId) {
+            const video = videos.find(v => v.id === videoId);
+            
+            if (!video) return;
+            
+            // যদি ইতিমধ্যে দেখা হয়ে থাকে
+            if (userData.watchedVideos.includes(videoId)) {
+                tg.showPopup({
+                    title: 'Already Watched',
+                    message: 'You have already watched this video.',
+                    buttons: [{type: 'ok'}]
+                });
+                return;
+            }
+            
+            // ভিডিও মোডাল সেট করুন
+            document.getElementById('videoModalTitle').textContent = video.title;
+            document.getElementById('videoPlayer').src = video.url;
+            
+            // ভিডিও মোডাল দেখান
+            const videoModal = new bootstrap.Modal(document.getElementById('videoModal'));
+            videoModal.show();
+            
+            // ভিডিও ID সেভ করুন
+            document.getElementById('videoPlayer').dataset.videoId = videoId;
+        }
+        
+        // ভিডিও সম্পূর্ণ
+        async function completeVideo() {
+            const videoId = parseInt(document.getElementById('videoPlayer').dataset.videoId);
+            const video = videos.find(v => v.id === videoId);
+            
+            if (!video) return;
+            
+            // ভিডিও দেখা হয়েছে চিহ্নিত করুন
+            userData.watchedVideos.push(videoId);
+            
+            // রিওয়ার্ড যোগ করুন
+            userData.balance += video.reward;
+            userData.todayEarnings += video.reward;
+            userData.experience += video.reward * 100;
+            
+            userData.offerCompletions.push({
+                offer: `Video: ${video.title}`,
+                amount: video.reward,
+                date: new Date().toISOString()
+            });
+            
+            // API-তে উপার্জন রেকর্ড করুন
+            await recordEarning(userData.id, video.reward, `Video: ${video.title}`);
+            
+            updateUI();
+            saveUserData();
+            
+            // ভিডিও মোডাল বন্ধ করুন
+            const videoModal = bootstrap.Modal.getInstance(document.getElementById('videoModal'));
+            videoModal.hide();
+            
+            // নোটিফিকেশন যোগ করুন
+            addNotification('Video Reward!', `You received ${video.reward} USDT for watching "${video.title}" video.`);
+            
+            tg.showPopup({
+                title: 'Congratulations!',
+                message: `You received ${video.reward} USDT for watching the video.`,
+                buttons: [{type: 'ok'}]
+            });
+        }
+        
+        // মিশন লোড
+        function loadMissions() {
+            const missionList = document.getElementById('missionList');
+            missionList.innerHTML = '';
+            
+            missions.forEach(mission => {
+                const missionCard = document.createElement('div');
+                missionCard.className = 'mission-card';
+                
+                let progressHTML = '';
+                if (mission.type === 'daily') {
+                    progressHTML = `
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" ${mission.completed ? 'checked' : ''} 
+                                id="mission${mission.id}" onchange="completeMission(${mission.id})">
+                            <label class="form-check-label" for="mission${mission.id}">Complete</label>
+                        </div>
+                    `;
+                } else {
+                    progressHTML = `
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar" 
+                                style="width: ${(mission.progress / mission.target) * 100}%" 
+                                aria-valuenow="${mission.progress}" aria-valuemin="0" aria-valuemax="${mission.target}">
+                            </div>
+                        </div>
+                        <small>${mission.progress}/${mission.target} completed</small>
+                        <button class="btn btn-sm btn-primary mt-2" onclick="claimMission(${mission.id})" 
+                            ${mission.completed ? 'disabled' : ''}>
+                            ${mission.completed ? 'Claimed' : 'Claim'}
+                        </button>
+                    `;
+                }
+                
+                missionCard.innerHTML = `
+                    <h5>${mission.title}</h5>
+                    <p>${mission.description}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Reward: ${mission.reward} USDT</span>
+                        ${progressHTML}
+                    </div>
+                `;
+                
+                missionList.appendChild(missionCard);
+            });
+        }
+        
+        // মিশন সম্পূর্ণ
+        async function completeMission(missionId) {
+            const mission = missions.find(m => m.id === missionId);
+            if (!mission) return;
+            
+            mission.completed = !mission.completed;
+            
+            if (mission.completed) {
+                userData.balance += mission.reward;
+                userData.todayEarnings += mission.reward;
+                userData.experience += mission.reward * 100;
+                
+                userData.offerCompletions.push({
+                    offer: `Mission: ${mission.title}`,
+                    amount: mission.reward,
+                    date: new Date().toISOString()
+                });
+                
+                // API-তে উপার্জন রেকর্ড করুন
+                await recordEarning(userData.id, mission.reward, `Mission: ${mission.title}`);
+                
+                updateUI();
+                saveUserData();
+                
+                addNotification('Mission Completed!', `You received ${mission.reward} USDT for completing "${mission.title}" mission.`);
+                
+                tg.showPopup({
+                    title: 'Congratulations!',
+                    message: `You received ${mission.reward} USDT for completing the mission.`,
+                    buttons: [{type: 'ok'}]
+                });
+            }
+        }
+        
+        // বিজ্ঞাপন দেখান
+        async function showAd(adType, sdkUrl) {
+            tg.showPopup({
+                title: 'Watching Ad',
+                message: `Please watch the ad to earn ${rewardConfig[adType]} USDT.`,
+                buttons: [{type: 'ok'}]
+            });
+            
+            // বিজ্ঞাপন দেখার সিমুলেশন এবং রিওয়ার্ড
+            setTimeout(async () => {
+                userData.balance += rewardConfig[adType];
+                userData.todayEarnings += rewardConfig[adType];
+                userData.experience += rewardConfig[adType] * 100;
+                
+                userData.offerCompletions.push({
+                    offer: `Ad: ${adType}`,
+                    amount: rewardConfig[adType],
+                    date: new Date().toISOString()
+                });
+                
+                // API-তে উপার্জন রেকর্ড করুন
+                await recordEarning(userData.id, rewardConfig[adType], `Ad: ${adType}`);
+                
+                // মিশন প্রোগ্রেস আপডেট করুন
+                const watchAdMission = missions.find(m => m.title === 'Watch 3 ads');
+                if (watchAdMission && !watchAdMission.completed) {
+                    watchAdMission.progress++;
+                    if (watchAdMission.progress >= watchAdMission.target) {
+                        watchAdMission.completed = true;
+                    }
+                }
+                
+                updateUI();
+                saveUserData();
+                loadMissions();
+                
+                addNotification('Ad Reward!', `You received ${rewardConfig[adType]} USDT for watching an ad.`);
+                
+                tg.showPopup({
+                    title: 'Congratulations!',
+                    message: `You received ${rewardConfig[adType]} USDT for watching the ad.`,
+                    buttons: [{type: 'ok'}]
+                });
+            }, 3000);
+        }
+        
+        // রিওয়ার্ডেড ইন্টারস্টিশিয়াল দেখান
+        function showRewardedInterstitial() {
+            showAd('RewardedInterstitial', sdkConfig.RewardedInterstitial);
+        }
+        
+        // রিওয়ার্ডেড পপআপ দেখান
+        function showRewardedPopup() {
+            showAd('RewardedPopup', sdkConfig.RewardedPopup);
+        }
+        
+        // ইন-অ্যাপ ইন্টারস্টিশিয়াল দেখান
+        function showInAppInterstitial() {
+            showAd('InAppInterstitial', sdkConfig.InAppInterstitial);
+        }
+        
+        // উত্তোলন পদ্ধতি নির্বাচন
+        function selectWithdrawMethod(method) {
+            const methodDetails = document.getElementById('methodDetails');
+            const methodLabel = document.getElementById('methodLabel');
+            const methodInput = document.getElementById('methodInput');
+            
+            methodDetails.classList.remove('d-none');
+            
+            switch(method) {
+                case 'bkash':
+                    methodLabel.textContent = 'bKash Number';
+                    methodInput.placeholder = '01XXXXXXXXX';
+                    methodInput.type = 'tel';
+                    break;
+                case 'nagad':
+                    methodLabel.textContent = 'Nagad Number';
+                    methodInput.placeholder = '01XXXXXXXXX';
+                    methodInput.type = 'tel';
+                    break;
+                case 'usdt':
+                    methodLabel.textContent = 'USDT (TRC20) Wallet Address';
+                    methodInput.placeholder = 'TXXXXXXXXXXXXXXX';
+                    methodInput.type = 'text';
+                    break;
+            }
+            
+            methodInput.dataset.method = method;
+        }
+        
+        // উত্তোলন প্রক্রিয়া
+        async function processWithdrawal() {
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            const method = document.getElementById('methodInput').dataset.method;
+            const account = document.getElementById('methodInput').value;
+            
+            if (!amount || amount < 5) {
+                tg.showPopup({
+                    title: 'Error',
+                    message: 'Minimum withdrawal amount is 5 USDT.',
+                    buttons: [{type: 'ok'}]
+                });
+                return;
+            }
+            
+            if (amount > userData.balance) {
+                tg.showPopup({
+                    title: 'Error',
+                    message: 'Insufficient balance.',
+                    buttons: [{type: 'ok'}]
+                });
+                return;
+            }
+            
+            if (!account) {
+                tg.showPopup({
+                    title: 'Error',
+                    message: 'Please enter your account details.',
+                    buttons: [{type: 'ok'}]
+                });
+                return;
+            }
+            
+            // লোডিং স্টেট সেট করুন
+            document.getElementById('withdrawButtonText').classList.add('d-none');
+            document.getElementById('withdrawSpinner').classList.remove('d-none');
+            document.getElementById('withdrawButton').disabled = true;
+            
+            // API-তে উত্তোলন অনুরোধ
+            const success = await requestWithdrawal(userData.id, amount, method, account);
+            
+            if (success) {
+                // উত্তোলন প্রক্রিয়া
+                userData.balance -= amount;
+                
+                const withdrawal = {
+                    id: Date.now(),
+                    amount: amount,
+                    method: method,
+                    account: account,
+                    status: 'pending',
+                    date: new Date().toISOString()
+                };
+                
+                userData.withdrawals.push(withdrawal);
+                
+                updateUI();
+                saveUserData();
+                loadWithdrawalHistory();
+                
+                addNotification('Withdrawal Request', `Your withdrawal request of ${amount} USDT has been submitted.`);
+                
+                tg.showPopup({
+                    title: 'Success',
+                    message: `Your withdrawal request of ${amount} USDT has been submitted. It will be processed within 24-48 hours.`,
+                    buttons: [{type: 'ok'}]
+                });
+                
+                // ফর্ম রিসেট করুন
+                document.getElementById('withdrawAmount').value = '';
+                document.getElementById('methodInput').value = '';
+                document.getElementById('methodDetails').classList.add('d-none');
+            } else {
+                tg.showPopup({
+                    title: 'Error',
+                    message: 'There was an error processing your withdrawal request. Please try again later.',
+                    buttons: [{type: 'ok'}]
+                });
+            }
+            
+            // লোডিং স্টেট রিসেট করুন
+            document.getElementById('withdrawButtonText').classList.remove('d-none');
+            document.getElementById('withdrawSpinner').classList.add('d-none');
+            document.getElementById('withdrawButton').disabled = false;
+        }
+        
+        // উত্তোলনের ইতিহাস UI আপডেট
+        function updateWithdrawalHistoryUI() {
+            const withdrawHistory = document.getElementById('withdrawHistory');
+            withdrawHistory.innerHTML = '';
+            
+            if (userData.withdrawals.length === 0) {
+                withdrawHistory.innerHTML = '<p>No withdrawal history found.</p>';
+                return;
+            }
+            
+            userData.withdrawals.slice().reverse().forEach(withdrawal => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                
+                let methodText = '';
+                switch(withdrawal.method) {
+                    case 'bkash': methodText = 'bKash'; break;
+                    case 'nagad': methodText = 'Nagad'; break;
+                    case 'usdt': methodText = 'USDT'; break;
+                }
+                
+                const date = new Date(withdrawal.date).toLocaleDateString();
+                
+                historyItem.innerHTML = `
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <strong>${withdrawal.amount} USDT</strong>
+                            <br>
+                            <small>${methodText} - ${withdrawal.account}</small>
+                        </div>
+                        <div>
+                            <span class="badge bg-${withdrawal.status === 'completed' ? 'success' : 'warning'}">
+                                ${withdrawal.status}
+                            </span>
+                            <br>
+                            <small>${date}</small>
+                        </div>
+                    </div>
+                `;
+                
+                withdrawHistory.appendChild(historyItem);
+            });
+        }
+        
+        // রেফারেল লিঙ্ক কপি
+        function copyReferralLink() {
+            const referralLink = document.getElementById('referralLink');
+            referralLink.select();
+            navigator.clipboard.writeText(referralLink.value);
+            
+            tg.showPopup({
+                title: 'Copied',
+                message: 'Referral link copied to clipboard.',
+                buttons: [{type: 'ok'}]
+            });
+        }
+        
+        // ফেসবুকে শেয়ার
+        function shareOnFacebook() {
+            const text = `Earn USDT by watching ads! Use my referral link: ${document.getElementById('referralLink').value}`;
+            window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(text)}`, '_blank');
+        }
+        
+        // হোয়াটসঅ্যাপে শেয়ার
+        function shareOnWhatsApp() {
+            const text = `Earn USDT by watching ads! Use my referral link: ${document.getElementById('referralLink').value}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        }
+        
+        // টেলিগ্রামে শেয়ার
+        function shareOnTelegram() {
+            const text = `Earn USDT by watching ads! Use my referral link: ${document.getElementById('referralLink').value}`;
+            window.open(`https://t.me/share/url?url=${encodeURIComponent(document.getElementById('referralLink').value)}&text=${encodeURIComponent(text)}`, '_blank');
+        }
+        
+        // টুইটারে শেয়ার
+        function shareOnTwitter() {
+            const text = `Earn USDT by watching ads! Use my referral link: ${document.getElementById('referralLink').value}`;
+            window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank');
+        }
+        
+        // রেফারেল চেক
+        function checkReferral() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const ref = urlParams.get('start');
+            
+            if (ref && ref !== userData.id.toString()) {
+                // এটি একটি রেফারেল
+                const referrerId = parseInt(ref);
+                
+                // চেক করুন এই ব্যবহারকারী ইতিমধ্যে রেফার করা হয়েছে কিনা
+                if (!userData.referrals.includes(referrerId)) {
+                    userData.referrals.push(referrerId);
+                    
+                    // API-তে রেফারেল রেকর্ড করুন
+                    recordReferral(userData.id, referrerId);
+                    
+                    // নোটিফিকেশন যোগ করুন
+                    addNotification('New Referral', 'You joined using a referral link. You will get bonus rewards!');
+                    
+                    // ব্যবহারকারীর ডেটা সেভ করুন
+                    saveUserData();
+                }
+            }
+            
+            updateReferralListUI();
+        }
+        
+        // API-তে রেফারেল রেকর্ড করুন
+        async function recordReferral(userId, referrerId) {
+            try {
+                await fetch(`${API_BASE}/referral`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        userId,
+                        referrerId,
+                        date: new Date().toISOString()
+                    })
+                });
+            } catch (error) {
+                console.error('Error recording referral:', error);
+            }
+        }
+        
+        // রেফারেল তালিকা UI আপডেট
+        function updateReferralListUI() {
+            const referralList = document.getElementById('referralList');
+            referralList.innerHTML = '';
+            
+            if (userData.referrals.length === 0) {
+                referralList.innerHTML = '<p>No referrals yet.</p>';
+                return;
+            }
+            
+            userData.referrals.forEach(referralId => {
+                const referralItem = document.createElement('div');
+                referralItem.className = 'history-item';
+                referralItem.innerHTML = `
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <strong>User #${referralId}</strong>
+                            <br>
+                            <small>Joined via your referral link</small>
+                        </div>
+                        <div>
+                            <span class="badge bg-success">Active</span>
+                        </div>
+                    </div>
+                `;
+                
+                referralList.appendChild(referralItem);
+            });
+        }
+        
+        // সহায়তা অনুরোধ পাঠান
+        function sendHelpRequest() {
+            const subject = document.getElementById('helpSubject').value;
+            const message = document.getElementById('helpMessage').value;
+            
+            if (!subject || !message) {
+                tg.showPopup({
+                    title: 'Error',
+                    message: 'Please fill all fields.',
+                    buttons: [{type: 'ok'}]
+                });
+                return;
+            }
+            
+            // ফর্ম রিসেট করুন
+            document.getElementById('helpSubject').value = '';
+            document.getElementById('helpMessage').value = '';
+            
+            tg.showPopup({
+                title: 'Sent',
+                message: 'Your question has been submitted. We will respond within 24 hours.',
+                buttons: [{type: 'ok'}]
+            });
+        }
+        
+        // FAQ টগল
+        function toggleFAQ(id) {
+            const faq = document.getElementById(`faq${id}`);
+            faq.classList.toggle('d-none');
+        }
+        
+        // প্রোফাইল আপডেট
+        async function updateProfile() {
+            const name = document.getElementById('userNameInput').value;
+            
+            if (!name) {
+                tg.showPopup({
+                    title: 'Error',
+                    message: 'Please enter your name.',
+                    buttons: [{type: 'ok'}]
+                });
+                return;
+            }
+            
+            const names = name.split(' ');
+            userData.first_name = names[0] || '';
+            userData.last_name = names.slice(1).join(' ') || '';
+            
+            document.getElementById('userName').textContent = name;
+            
+            saveUserData();
+            
+            tg.showPopup({
+                title: 'Updated',
+                message: 'Your profile has been updated.',
+                buttons: [{type: 'ok'}]
+            });
+        }
+        
+        // নোটিফিকেশন চেক
+        function checkNotifications() {
+            const notificationCount = document.getElementById('notificationCount');
+            
+            if (userData.notifications.length > 0) {
+                notificationCount.textContent = userData.notifications.length;
+                notificationCount.classList.remove('d-none');
+            } else {
+                notificationCount.classList.add('d-none');
+            }
+        }
+        
+        // নোটিফিকেশন যোগ
+        function addNotification(title, message) {
+            const notification = {
+                id: Date.now(),
+                title: title,
+                message: message,
+                date: new Date().toISOString(),
+                read: false
+            };
+            
+            userData.notifications.unshift(notification);
+            
+            checkNotifications();
+            saveUserData();
+        }
+        
+        // নোটিফিকেশন দেখান
+        document.getElementById('notificationIcon').addEventListener('click', function() {
+            const notificationList = document.getElementById('notificationList');
+            notificationList.innerHTML = '';
+            
+            if (userData.notifications.length === 0) {
+                notificationList.innerHTML = '<p>No notifications.</p>';
+            } else {
+                userData.notifications.forEach(notification => {
+                    const notificationItem = document.createElement('div');
+                    notificationItem.className = 'notification-item' + (notification.read ? '' : ' unread');
+                    
+                    const date = new Date(notification.date).toLocaleDateString();
+                    
+                    notificationItem.innerHTML = `
+                        <h6>${notification.title}</h6>
+                        <p>${notification.message}</p>
+                        <small>${date}</small>
+                    `;
+                    
+                    notificationList.appendChild(notificationItem);
+                    
+                    // পড়া হয়েছে চিহ্নিত করুন
+                    notification.read = true;
+                });
+                
+                // নোটিফিকেশন কাউন্ট আপডেট করুন
+                document.getElementById('notificationCount').classList.add('d-none');
+                userData.notifications = userData.notifications.map(n => ({...n, read: true}));
+                saveUserData();
+            }
+            
+            const notificationModal = new bootstrap.Modal(document.getElementById('notificationModal'));
+            notificationModal.show();
+        });
+        
+        // UI আপডেট
+        function updateUI() {
+            document.getElementById('userBalance').textContent = userData.balance.toFixed(4);
+            document.getElementById('todayEarnings').textContent = userData.todayEarnings.toFixed(4);
+            document.getElementById('totalEarnings').textContent = userData.offerCompletions
+                .reduce((sum, offer) => sum + offer.amount, 0)
+                .toFixed(4);
+            document.getElementById('totalReferrals').textContent = userData.referrals.length;
+            document.getElementById('totalOffers').textContent = userData.offerCompletions.length;
+            document.getElementById('userLevel').textContent = userData.level;
+            
+            loadRewardHistory();
+            updateWithdrawalHistoryUI();
+            checkNotifications();
+        }
+        
+        // রিওয়ার্ড ইতিহাস লোড
+        function loadRewardHistory() {
+            const rewardHistory = document.getElementById('rewardHistory');
+            rewardHistory.innerHTML = '';
+            
+            if (userData.offerCompletions.length === 0) {
+                rewardHistory.innerHTML = '<p>No reward history found.</p>';
+                return;
+            }
+            
+            userData.offerCompletions.slice().reverse().forEach(offer => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                
+                const date = new Date(offer.date).toLocaleDateString();
+                
+                historyItem.innerHTML = `
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <strong>${offer.offer}</strong>
+                            <br>
+                            <small>${date}</small>
+                        </div>
+                        <div>
+                            <span class="text-success">+${offer.amount} USDT</span>
+                        </div>
+                    </div>
+                `;
+                
+                rewardHistory.appendChild(historyItem);
+            });
+        }
+
+        // নতুন দিন চেক করুন দৈনিক উপার্জন রিসেট করার জন্য
+        function checkNewDay() {
+            const today = new Date().toISOString().split('T')[0];
+            if (userData.lastLoginDate !== today) {
+                userData.todayEarnings = 0;
+                userData.lastLoginDate = today;
+                saveUserData();
+            }
+        }
+
+        // ভাষা পরিবর্তন
+        function changeLanguage() {
+            const language = document.getElementById('languageSelect').value;
+            userData.language = language;
+            saveUserData();
+            
+            // এখানে আপনি ভাষা পরিবর্তনের জন্য প্রয়োজনীয় কোড যোগ করতে পারেন
+            tg.showPopup({
+                title: 'Language Changed',
+                message: `App language changed to ${language}.`,
+                buttons: [{type: 'ok'}]
+            });
+        }
+
+        // এডমিন ডেটা লোড
+        function loadAdminData() {
+            // এডমিন ফর্ম পূরণ করুন
+            document.getElementById('adminReferralReward').value = rewardConfig.referral;
+            document.getElementById('adminBitcoinBotReward').value = rewardConfig.BitcoinBot;
+            document.getElementById('adminRemoteRetrievalReward').value = rewardConfig.RemoteRetrieval;
+        }
+        
+        // রিওয়ার্ড কনফিগারেশন সেভ (এডমিন)
+        function saveRewardConfig() {
+            rewardConfig.referral = parseFloat(document.getElementById('adminReferralReward').value);
+            rewardConfig.BitcoinBot = parseFloat(document.getElementById('adminBitcoinBotReward').value);
+            rewardConfig.RemoteRetrieval = parseFloat(document.getElementById('adminRemoteRetrievalReward').value);
+            
+            // লোকালস্টোরেজে সেভ করুন
+            localStorage.setItem('rewardConfig', JSON.stringify(rewardConfig));
+            
+            // UI আপডেট করুন
+            updateRewardDisplay();
+            
+            tg.showPopup({
+                title: 'Saved',
+                message: 'Reward configuration saved successfully.',
+                buttons: [{type: 'ok'}]
+            });
+        }
+        
+        // নোটিফিকেশন পাঠান (এডমিন)
+        function sendNotification() {
+            const title = document.getElementById('notificationTitle').value;
+            const message = document.getElementById('notificationMessage').value;
+            const target = document.getElementById('notificationTarget').value;
+            
+            if (!title || !message) {
+                tg.showPopup({
+                    title: 'Error',
+                    message: 'Please fill all fields.',
+                    buttons: [{type: 'ok'}]
+                });
+                return;
+            }
+            
+            // ফর্ম রিসেট করুন
+            document.getElementById('notificationTitle').value = '';
+            document.getElementById('notificationMessage').value = '';
+            
+            tg.showPopup({
+                title: 'Sent',
+                message: `Notification sent to ${target} users.`,
+                buttons: [{type: 'ok'}]
+            });
+        }
+    </script>
+</body>
+</html>
